@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&display=swap" rel="stylesheet">
+<title>DMAJ-CHORD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="navbar">
+    <div class="logo">🎵 DMAJ-CHORD</div>
+    <nav>
+        <a href="index.html">แปลงคอร์ด</a>
+        <a href="UploadIMG.html">อัพรูปแปลงคอร์ด</a>
+        <a href="chord_cut.html" class="active">ตัดคอร์ด</a>
+        <a href="about.html">เกี่ยวกับฉัน</a>
+    </nav>
+</div>
+
+<div class="container">
+    <h1>เอาไว้ตัดคอร์ดออกจากเนื้อเพลง</h1>
+    <textarea id="lyrics" placeholder="วางเนื้อเพลงพร้อมคอร์ดตรงนี้..." oninput="extractChords()"></textarea>
+    <button onclick="copyChords()">คัดลอกคอร์ด</button>
+
+    <h3>คอร์ดที่ได้:</h3>
+    <div id="result"></div>
+</div>
+
+<div class="social-media">
+    <h3>ติดตามสุดหล่อคนนี้ได้ที่:</h3>
+    <div class="social-media-links">
+        <a href="https://www.facebook.com/puttanadol.nikotanol?mibextid=LQQJ4d" target="_blank">Facebook</a>
+        <a href="https://www.instagram.com/dmajj.j/profilecard/?igsh=anpheXh2cmtlb3E1" target="_blank">Instagram</a>
+        <a href="https://youtube.com/@d-maj8778?si=LUj8r_aGcBiwcbqz" target="_blank">Youtube</a>
+    </div>
+</div>
+
+<script>
+function extractChords() {
+    const lyrics = document.getElementById('lyrics').value;
+    if (!lyrics.trim()) {
+        document.getElementById('result').textContent = "";
+        return;
+    }
+
+    const chordPattern = /\[?([A-G][#b]?(?:maj7|m7|m|add9|6|7sus2|7sus4|7|sus2)?)\]?/g;
+    const foundChords = [];
+    let match;
+    while ((match = chordPattern.exec(lyrics)) !== null) {
+        foundChords.push(match[1]);
+    }
+
+    document.getElementById('result').textContent = foundChords.join(' ');
+}
+
+function copyChords() {
+    const result = document.getElementById('result').textContent;
+    if (!result) return;
+    navigator.clipboard.writeText(result).then(() => {
+        alert("คอร์ดถูกคัดลอกไปแล้ว!");
+    }).catch(err => {
+        alert("คัดลอกไม่สำเร็จ: " + err);
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMAJ-CHORD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="logo">🎵 DMAJ-CHORD</div>
+        <nav>
+            <a href="index.html" class="active">แปลงคอร์ด</a>
+            <a href="UploadIMG.html">อัพรูปแปลงคอร์ด</a>
+            <a href="chord_cut.html">ตัดคอร์ด</a>
+            <a href="about.html">เกี่ยวกับฉัน</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1>ปรับคีย์คอร์ดเพลง</h1>
+        <label for="chord">วางคอร์ดที่จะแปลง:</label>
+        <input type="text" id="chord" placeholder="เช่น G D Em C" oninput="handleInput()">
+        <button class="reset-btn" onclick="resetChords()">รีเซ็ตค่า</button>
+
+        <div id="transpose-buttons">
+            <button onclick="transposeChords(-1)">-</button>
+            <button onclick="transposeChords(1)">+</button>
+        </div>
+
+        <h3>ผลลัพธ์:</h3>
+        <div id="result"></div>
+
+        <div id="key-display">คีย์: <span id="current-key">ว่าง</span></div>
+
+        <div class="social-media">
+            <h3>ติดตามสุดหล่อคนนี้ได้ที่:</h3>
+            <div class="social-media-links">
+                <a href="https://www.facebook.com/puttanadol.nikotanol?mibextid=LQQJ4d" target="_blank">Facebook</a>
+                <a href="https://www.instagram.com/dmajj.j/profilecard/?igsh=anpheXh2cmtlb3E1"
+                    target="_blank">Instagram</a>
+                <a href="https://youtube.com/@d-maj8778?si=LUj8r_aGcBiwcbqz" target="_blank">Youtube</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Script -->
+    <script>
+const chords = ["C","C#","D","Eb","E","F","F#","G","G#","A","Bb","B"];
+let original = [], transpose = 0;
+
+function handleInput() {
+    const val = document.getElementById('chord').value.trim();
+    if(!val){ original=[]; transpose=0; showResult([]); return; }
+    original = val.split(/\s+/);
+    transpose = 0;
+    showResult(original);
+}
+
+function transposeChords(semi){
+    if(!original.length) return;
+    transpose += semi;
+    const result = original.map(c=>{
+        const m=c.match(/[A-G][#b]?/);
+        if(!m) return c;
+        const idx = chords.indexOf(m[0].toUpperCase());
+        return chords[(idx+transpose+chords.length*10)%chords.length] + c.slice(m[0].length);
+    });
+    showResult(result);
+}
+
+function showResult(arr){
+    document.getElementById('result').textContent = arr.join(" ");
+    const first = arr.find(c=>c);
+    if(first){
+        const m = first.match(/[A-G][#b]?/);
+        const type = first.endsWith('m') ? 'Minor':'Major';
+        document.getElementById('current-key').textContent = m? `Current Key: ${m[0]} (${type})`:"N/A";
+    } else document.getElementById('current-key').textContent = "ว่าง";
+}
+
+function resetChords() {
+    original = [];       
+    transpose = 0;
+    document.getElementById('chord').value = "";
+    document.getElementById('result').textContent = ""; 
+    document.getElementById('current-key').textContent = "ว่าง"; 
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMAJ-CHORD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="logo">🎵 DMAJ-CHORD</div>
+        <nav>
+            <a href="index.html">แปลงคอร์ด</a>
+            <a href="UploadIMG.html" class="active">อัพรูปแปลงคอร์ด</a>
+            <a href="chord_cut.html">ตัดคอร์ด</a>
+            <a href="about.html">เกี่ยวกับฉัน</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1>เพิ่ม-ลด คีย์เพลง</h1>
+
+        <div id="transpose-buttons">
+            <button onclick="transposeChords(-1)">-</button>
+            <button onclick="transposeChords(1)">+</button>
+        </div>
+
+        <label class="upload-btn" for="imageUpload">📂 เลือกรูปภาพ</label>
+        <input type="file" id="imageUpload" accept="image/*">
+
+        <div id="loading" style="display:none; 
+            text-align:center; margin: 15px 0; 
+            font-weight:bold; color:#ff4081;">⏳
+            กำลังประมวลผลรอแปปนะจ๊ะ...</div>
+        <div id="imageContainer"></div>
+
+
+        <div class="social-media">
+            <h3>ติดตามสุดหล่อคนนี้ได้ที่:</h3>
+            <div class="social-media-links">
+                <a href="https://www.facebook.com/puttanadol.nikotanol?mibextid=LQQJ4d" target="_blank">Facebook</a>
+                <a href="https://www.instagram.com/dmajj.j/profilecard/?igsh=anpheXh2cmtlb3E1"
+                    target="_blank">Instagram</a>
+                <a href="https://youtube.com/@d-maj8778?si=LUj8r_aGcBiwcbqz" target="_blank">Youtube</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@2.1.5/dist/tesseract.min.js"></script>
+    <script>
+        const chords = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"];
+        let transpose = 0;
+        let originalChordsFromImage = [];
+
+        function transposeChords(semi) {
+            transpose += semi;
+
+            if (originalChordsFromImage.length) {
+                document.querySelectorAll('.chord-overlay').forEach(el => el.remove());
+
+                const img = document.getElementById('uploadedImage');
+                const container = document.getElementById('imageContainer');
+                const scaleX = img.clientWidth / img.naturalWidth;
+                const scaleY = img.clientHeight / img.naturalHeight;
+
+                originalChordsFromImage.forEach((item) => {
+                    const c = item.text;
+                    const m = c.match(/[A-G][#b]?/);
+                    if (m) {
+                        let idx = chords.indexOf(m[0].replace("B", "Bb"));
+                        const newChord = chords[(idx + transpose + chords.length * 10) % chords.length] + c.slice(m[0].length);
+
+                        const div = document.createElement('div');
+                        div.className = "chord-overlay";
+                        div.style.left = (item.bbox.x0 * scaleX) + "px";
+                        div.style.top = (item.bbox.y0 * scaleY) + "px";
+                        div.style.fontSize = (30 * scaleY) + "px";
+                        div.textContent = newChord;
+                        container.appendChild(div);
+                    }
+                });
+            }
+        }
+
+        document.getElementById('imageUpload').addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            const loadingDiv = document.getElementById('loading');
+            loadingDiv.style.display = 'block'; 
+
+            reader.onload = () => {
+                const container = document.getElementById('imageContainer');
+                container.innerHTML = `<img src="${reader.result}" id="uploadedImage">`;
+                const img = document.getElementById('uploadedImage');
+
+                img.onload = () => {
+                    Tesseract.recognize(reader.result, 'eng').then(({ data }) => {
+                        originalChordsFromImage = [];
+                        data.words.forEach(w => {
+                            if (/^[A-G][#b]?m?(7|maj7)?$/.test(w.text)) {
+                                originalChordsFromImage.push({ text: w.text, bbox: w.bbox });
+                            }
+                        });
+                        transposeChords(0);
+                        loadingDiv.style.display = 'none';
+                    });
+                };
+            };
+            reader.readAsDataURL(file);
+        });
+
+    </script>
+</body>
+
+</html>
